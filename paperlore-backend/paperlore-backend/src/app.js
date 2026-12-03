@@ -1,0 +1,21 @@
+import express from 'express';
+import cors from 'cors';
+import authRoutes from './routes/auth.js';
+import catalogRoutes from './routes/catalog.js';
+import orderRoutes from './routes/orders.js';
+import userRoutes from './routes/users.js';
+const app=express();
+app.use(cors());
+app.use(express.json({limit:'2mb'}));
+app.get('/api/health',(req,res)=>res.json({success:true,message:'PAPERLORE API is running.'}));
+app.use('/api/auth',authRoutes);
+app.use('/api',catalogRoutes);
+app.use('/api/orders',orderRoutes);
+app.use('/api/users',userRoutes);
+app.use((req,res)=>res.status(404).json({success:false,message:'Endpoint not found.'}));
+app.use((err,req,res,next)=>{
+ console.error(err);
+ const status=err.status|| (err.code==='ER_DUP_ENTRY'?409:err.code==='ER_ROW_IS_REFERENCED_2'?409:500);
+ res.status(status).json({success:false,message:status===500?'Internal server error.':err.message});
+});
+export default app;
